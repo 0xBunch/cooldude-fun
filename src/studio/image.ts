@@ -1,6 +1,6 @@
 // Image pipeline — the ONE place that turns untrusted/vendor image BYTES into a
 // canonical sprite PNG data URI. Shared by BOTH the upload route (a kid's photo)
-// and the generate route (Gemini output).
+// and the generate route (AI image-provider output).
 //
 // SECURITY (this is the upload spine): we validate magic bytes against a strict
 // PNG/JPEG/WEBP allow-list on the DECODED buffer (SVG and everything else are

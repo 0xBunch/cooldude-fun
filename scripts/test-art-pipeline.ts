@@ -8,7 +8,7 @@
 // and rejects non-canonical / oversize / non-PNG / external-URL; (c) validateSpecPatch
 // drops a model-supplied img; (d) mergeSpec keeps a server-set img across a later model
 // patch; (e) setSpriteImg bounds-checks arrays and ignores index for hero; plus the
-// assembler size cap and PNG backstop. Image-producing code (sharp, Gemini) is NOT
+// assembler size cap and PNG backstop. Image-producing code (sharp, the art provider) is NOT
 // exercised here — that's the end-to-end preview step.
 
 import sharp from 'sharp';
