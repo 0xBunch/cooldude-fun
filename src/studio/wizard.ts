@@ -31,10 +31,12 @@ type Turn = { role: 'child' | 'buddy'; text: string };
 // `imageCount` is the cost faucet — custom sprites made this session (capped at
 // IMAGE_CAP, incremented by the draw/asset routes). `at` is the last-touch time for
 // idle eviction (sessions now hold up to ~MBs of sprite data, so they can't live
-// forever like the old few-KB ones).
-export type WizardSession = { id: string; spec: GameSpecPatch; history: Turn[]; imageCount: number; at: number };
+// forever like the old few-KB ones). `blockedCount` counts draws the vendor refused on
+// content grounds — free, but repeated violations can flag the OpenAI org, so capped.
+export type WizardSession = { id: string; spec: GameSpecPatch; history: Turn[]; imageCount: number; blockedCount: number; at: number };
 
 export const IMAGE_CAP = 10; // custom sprites per session
+export const BLOCK_CAP = 5; // vendor-refused draws per session
 
 const sessions = new Map<string, WizardSession>();
 const SESSION_TTL_MS = 1000 * 60 * 60 * 2; // 2h idle
@@ -156,7 +158,7 @@ const PRESENT_STEP_TOOL: Anthropic.Tool = {
 
 export function startSession(): WizardSession {
   if (sessions.size > SESSION_MAX) sweepSessions();
-  const session: WizardSession = { id: randomUUID(), spec: {}, history: [], imageCount: 0, at: Date.now() };
+  const session: WizardSession = { id: randomUUID(), spec: {}, history: [], imageCount: 0, blockedCount: 0, at: Date.now() };
   sessions.set(session.id, session);
   return session;
 }

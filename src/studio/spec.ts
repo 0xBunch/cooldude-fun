@@ -142,6 +142,15 @@ export function setSpriteImg(spec: GameSpecPatch, slot: ArtSlot, index: number, 
   return true;
 }
 
+// Would setSpriteImg accept this slot/index (given a valid image)? The draw route
+// checks this BEFORE paying for generation, so a bad slot can't burn the daily cap.
+// Must mirror setSpriteImg's slot rules exactly.
+export function hasSpriteSlot(spec: GameSpecPatch, slot: ArtSlot, index: number): boolean {
+  if (slot === 'hero') return true;
+  if (!Number.isInteger(index) || index < 0) return false;
+  return slot === 'good' ? Boolean(spec.good?.[index]) : Boolean(spec.bad?.[index]);
+}
+
 // Re-validate a model-proposed patch against the allow-list. Anything off-list,
 // malformed, or unsafe is dropped — never trusted as supplied.
 export function validateSpecPatch(raw: unknown): GameSpecPatch {

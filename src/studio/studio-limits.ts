@@ -2,7 +2,7 @@
 // (src/ratelimit.ts). The image endpoints are EXPENSIVE — /asset runs a sharp
 // re-encode (CPU + memory), /draw calls a PAID image model — so they get their own,
 // much tighter per-IP token buckets. Because `x-forwarded-for` is client-spoofable,
-// per-IP limits are only advisory for abuse; the GLOBAL daily Gemini cap below is the
+// per-IP limits are only advisory for abuse; the GLOBAL daily art cap below is the
 // real backstop on spend. Single-replica service ⇒ in-memory state is correct here.
 
 type Bucket = { tokens: number; last: number };
@@ -33,26 +33,26 @@ export const allowAsset = limiter(6, 6); // photo upload + re-encode
 export const allowDraw = limiter(4, 4); // paid image generation — tighter
 export const allowSessionCreate = limiter(8, 8); // mint a wizard session
 
-// Global daily Gemini budget — one process-wide counter, independent of IP, so XFF
+// Global daily art budget — one process-wide counter, independent of IP, so XFF
 // spoofing can't multiply spend. Resets when the UTC date rolls over.
-let geminiDay = '';
-let geminiCount = 0;
+let artDay = '';
+let artCount = 0;
 
-// Reserve one Gemini call against today's cap; false if the cap is already reached.
-export function tryConsumeGeminiBudget(cap: number): boolean {
+// Reserve one paid image call against today's cap; false if the cap is already reached.
+export function tryConsumeArtBudget(cap: number): boolean {
   const today = new Date().toISOString().slice(0, 10);
-  if (today !== geminiDay) {
-    geminiDay = today;
-    geminiCount = 0;
+  if (today !== artDay) {
+    artDay = today;
+    artCount = 0;
   }
-  if (geminiCount >= cap) return false;
-  geminiCount += 1;
+  if (artCount >= cap) return false;
+  artCount += 1;
   return true;
 }
 
 // Give a reserved call back when generation FAILS, so only successful (actually
 // billed) images count against the daily spend cap — a failing prompt can't burn
 // the shared budget and pause drawing for everyone.
-export function refundGeminiBudget(): void {
-  if (geminiCount > 0) geminiCount -= 1;
+export function refundArtBudget(): void {
+  if (artCount > 0) artCount -= 1;
 }
