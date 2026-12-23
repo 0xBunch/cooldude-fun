@@ -4,8 +4,6 @@ A tiny home for James's mini web games, at **cooldude.fun**. Drop a game's
 `.html` file into a Google Drive folder and it shows up in the arcade within a
 minute — friends play it and chase a shared live leaderboard.
 
-> A **Based Compute** project.
-
 ## How it works
 
 One small Node service does everything:
