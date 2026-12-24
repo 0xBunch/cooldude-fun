@@ -1,6 +1,6 @@
 # COOL DUDEZ STUDIO — Backlog
 
-> The kids' game-maker at **cooldude.fun/studio** (gate code currently `letsplay`).
+> The kids' game-maker at **cooldude.fun/studio** (gate code is kept in Railway as `STUDIO_CODE`).
 > This is the running backlog: what's shipped, the priority feature, what we deferred,
 > and future ideas. It is the cross-session source of truth — written to stand alone.
 > Full original design + security review: `.claude/plans/i-want-to-add-mossy-crescent.md`.
