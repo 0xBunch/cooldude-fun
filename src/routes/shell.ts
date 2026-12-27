@@ -16,14 +16,21 @@ const PUBLIC_DIR = join(__dirname, '..', '..', 'public');
 const asset = (name: string): string => readFileSync(join(PUBLIC_DIR, name), 'utf8');
 
 // Read static assets once at startup — they ship with the deploy.
+const header = asset('header.html').trim();
+const headerCss = asset('header.css');
+function page(name: string) {
+  const current = name === 'index.html' ? ' aria-current="page"' : '';
+  return asset(name).replace('<!-- studio-header -->', header.replace('{{current}}', current));
+}
+
 const FILES = {
-  'home.html': asset('home.html'),
-  'bat-city.css': asset('bat-city.css'),
+  'home.html': page('home.html'),
+  'bat-city.css': asset('bat-city.css') + headerCss,
   'bat-city.js': asset('bat-city.js'),
-  'index.html': asset('index.html'),
-  'make.html': asset('make.html'),
+  'index.html': page('index.html'),
+  'make.html': page('make.html'),
   'make.js': asset('make.js'),
-  'shell.css': asset('shell.css'),
+  'shell.css': asset('shell.css') + headerCss,
   'shell.js': asset('shell.js'),
 };
 type AssetName = keyof typeof FILES;

@@ -1,9 +1,7 @@
 :root {
   color-scheme:dark;
-  --aqua:#0be6f6;
   --blue:#86d8ff;
   --cream:#fff4d5;
-  --bar:clamp(52px,5vw,68px);
   --display:Impact, "Arial Narrow", system-ui, sans-serif;
   font:16px/1.5 system-ui,sans-serif;
   background:#000;
@@ -19,12 +17,7 @@ a,button { display:inline-flex; align-items:center; justify-content:center; gap:
   cursor:pointer; min-height:44px; min-width:44px }
 :focus-visible { outline:3px solid var(--blue); outline-offset:3px }
 a:hover, button:hover { color:var(--blue) }
-.bar, nav, .play-head, .sheet-head, .actions, .tools { display:flex; align-items:center }
-.bar { height:var(--bar); justify-content:space-between; padding:0 3%; background:black }
-.brand { gap:.36em; white-space:nowrap; font:italic 1000 clamp(15px,2vw,24px)/1 system-ui; letter-spacing:-.045em }
-.brand::before { content:""; width:1.32em; height:1.5em; background:url("/bat-city/acorn-v1.svg") center 24% / 350% auto no-repeat }
-nav { font:bold clamp(13px,1.35vw,17px) system-ui; gap:clamp(8px,1.6vw,25px) }
-nav i { height:.95em; width:1px; background:#666 }
+.play-head, .sheet-head, .actions, .tools { display:flex; align-items:center }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr)); gap:4px }
 .tile, #empty {
   position:relative; isolation:isolate; overflow:hidden;
@@ -63,7 +56,6 @@ nav i { height:.95em; width:1px; background:#666 }
 .grid:has(.tile + .tile) ~ .tools { position:static; padding-top:10px }
 #empty { justify-content:center; flex-direction:column; gap:20px }
 @media (orientation:portrait) {
-  :root { --bar:clamp(52px,6.7dvh,68px) }
   .tile { align-items:flex-end; justify-content:center; text-align:center; min-height:80dvh }
   .tile::after { background:linear-gradient(transparent 34%,#10051cda 90%) }
   .shootout .tile-thumb { object-position:center 12% }
@@ -73,12 +65,7 @@ nav i { height:.95em; width:1px; background:#666 }
   .btn { font-size:clamp(18px,5.5vw,27px) }
   .tools { padding-inline:5% }
 }
-@media (max-width:480px) {
-  .brand { font-size:3.9vw }
-  nav { font-size:clamp(11px,3.35vw,14px); gap:1.7vw }
-}
 @media (orientation:landscape) and (max-height:500px) {
-  :root { --bar:44px }
   .tile { padding:4px 5% }
   .copy { width:52%; padding-bottom:38px }
   .actions { margin-top:8px }
@@ -90,7 +77,7 @@ nav i { height:.95em; width:1px; background:#666 }
   .shootout .tile-thumb { object-position:77% center }
   .shootout::after { background:linear-gradient(90deg,#10051cc9,transparent 60%) }
 }
-.view-play { position:fixed; inset:0; display:flex; flex-direction:column; background:black }
+.view-play { position:fixed; inset:var(--bar) 0 0; display:flex; flex-direction:column; background:black }
 .play-head { gap:10px; padding:max(4px,env(safe-area-inset-top)) 2% 4px; border-bottom:1px solid #28252f }
 .play-title { flex:1; min-width:0; font-size:clamp(16px,2vw,24px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .nick-chip { color:var(--blue); max-width:25vw; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; font-weight:700 }

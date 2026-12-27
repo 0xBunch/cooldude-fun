@@ -1,14 +1,9 @@
 :root { color-scheme: dark; background: #000; font-family: system-ui,sans-serif; --blue:#86d8ff }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-body { margin:0; --bar:clamp(52px,5vw,68px) }
-header,nav,.brand,.controls { display:flex; align-items:center }
-header { justify-content:space-between; padding:0 3%; height:var(--bar) }
-.brand { min-height:44px; gap:.36em; white-space:nowrap; font:italic 1000 clamp(15px,2vw,24px)/1 system-ui; letter-spacing:-.045em }
-.brand::before { content:""; width:1.32em; height:1.5em; background:url("/bat-city/acorn-v1.svg") center 24% / 350% auto no-repeat }
+body { margin:0 }
+.controls { display:flex; align-items:center }
 button,a { color:white; font:inherit; cursor:pointer; background:none; border:none; padding:0; text-decoration:none }
-nav { font:bold clamp(13px,1.35vw,17px) system-ui; gap:clamp(8px,1.6vw,25px) }
-nav i { height:.95em; width:1px; background:#666 }
-nav a,button { display:grid; place-items:center; min-height:44px; min-width:44px }
+button { display:grid; place-items:center; min-height:44px; min-width:44px }
 button:hover,a:hover { color:var(--blue) }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
 main { position:relative; height:calc(100dvh - var(--bar)); min-height:235px; container-type:size }
@@ -38,10 +33,6 @@ img,video { display:block; width:100% }
 .holding .dot[aria-current] span::before { animation-play-state:paused }
 @keyframes fill { from { transform:translateY(100%) } to { transform:translateY(0) } }
 @media (prefers-reduced-motion:reduce) { .stage picture { transition:none } }
-@media (max-width: 480px) {
-  .brand { font-size:clamp(12px,3.9vw,17px) }
-  nav { gap:clamp(2px,calc(10vw - 31px),10px); font-size:clamp(12px,3.35vw,14px) }
-}
 /* Preserve the type, faces and button on square, tall and ultra-wide displays. */
 @container (aspect-ratio < 1.4) or (aspect-ratio > 2.55) {
   .stage picture::before { content:""; position:absolute; inset:-8%; background:var(--art) center/cover;
@@ -58,7 +49,6 @@ img,video { display:block; width:100% }
   #watch { top:81%; left:calc(50% - 120cqh); font-size:4.5cqh }
 }
 @media (orientation:portrait) {
-  body { --bar:clamp(52px,6.7dvh,68px) }
   main { --cta:clamp(44px,13vw,64px); --bottom:calc(50px + env(safe-area-inset-bottom)) }
   .stage img { height:calc(100% - var(--cta) - var(--bottom)); width:auto; min-width:100%; object-fit:fill; top:0; left:50%; transform:translateX(-50%);
     mask-image:linear-gradient(black 95%,transparent) }
@@ -68,7 +58,6 @@ img,video { display:block; width:100% }
   .controls { bottom:env(safe-area-inset-bottom); background:transparent }
 }
 @media (orientation:landscape) and (max-height:500px) {
-  body { --bar:44px }
   #watch { top:min(79%,max(64%,11% + 29.83cqw)) }
 }
 dialog {
@@ -79,6 +68,4 @@ dialog {
 dialog::backdrop { background: rgb(7 2 13 / 96%) }
 .close { display: block; margin: 0 0 8px auto; padding: 0 18px; height: 44px; border-radius:30px;
   border: 1px solid #fff9; background: #21072c }
-#info { width:min(82vw,440px); line-height:1.6 }
-h2 { color:var(--blue); margin:0; font-size:2rem }
 video { aspect-ratio: 16 / 9; background: black }

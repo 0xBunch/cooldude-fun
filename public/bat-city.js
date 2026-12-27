@@ -5,7 +5,6 @@ const fallback = player.querySelector('p');
 const main = document.querySelector('main');
 const stage = document.querySelector('.stage');
 const slides = Array.from(stage.querySelectorAll('img'));
-const info = document.querySelector('#info');
 const dots = Array.from(main.querySelectorAll('.dot'));
 // Extend the same poster behind its edges on unusually shaped screens.
 slides.forEach(img => {
@@ -16,7 +15,7 @@ slides.forEach(img => {
 let index = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function schedule() {
-  main.classList.toggle('holding', reducedMotion.matches || document.hidden || player.open || info.open || watch.matches(':focus-visible'));
+  main.classList.toggle('holding', reducedMotion.matches || document.hidden || player.open || watch.matches(':focus-visible'));
 }
 function show(at) {
   index = (at + slides.length) % slides.length;
@@ -34,7 +33,7 @@ dots.forEach((dot,i) => {
 reducedMotion.addEventListener('change',schedule);
 document.addEventListener('visibilitychange',schedule);
 document.addEventListener('keydown',e => {
-  if (player.open || info.open) return;
+  if (player.open) return;
   if (e.key === 'ArrowLeft') show(index-1);
   if (e.key === 'ArrowRight') show(index+1);
 });
@@ -49,15 +48,6 @@ stage.onpointerup = e => {
 };
 for (const event of ['focus','blur']) watch.addEventListener(event,schedule);
 show(index);
-function panel(title,copy) {
-  info.querySelector('h2').textContent = title;
-  info.querySelector('p').textContent = copy;
-  info.showModal();
-  schedule();
-}
-document.querySelector('#about').onclick = () => panel('Grand Theft Acorn: Bat City',
-  'Cool Dude is a flying squirrel with a family to feed. His first job? Dig a half-empty bottle of Arctic Slime out of the BowieMart dumpster and bring it to Big Trashie for ten acorns.');
-info.onclose = schedule;
 video.addEventListener('error', () => { fallback.hidden = false });
 watch.onclick = () => {
   fallback.hidden = !video.error;
