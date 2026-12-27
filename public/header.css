@@ -24,8 +24,8 @@
 }
 @media (max-width:600px), (pointer:coarse) and (max-height:500px) {
   .studio-bar { padding-inline:4% 2% }
-  .brand { font-size:clamp(17px,4.8vw,21px) }
-  .brand .studios, .studio-bar nav span, .studio-bar nav i, .videos-link .external, .arcade-link::before { display:none }
+  .brand { font-size:min(4.8vw,8vw - 10.7px,21px) }
+  .studio-bar nav span, .studio-bar nav i, .videos-link .external, .arcade-link::before { display:none }
   .studio-bar nav { gap:8px }
   .studio-bar nav a { justify-content:center; padding:0 }
   .studio-bar nav svg { width:26px; height:26px }
