@@ -7,6 +7,12 @@ const stage = document.querySelector('.stage');
 const slides = Array.from(stage.querySelectorAll('img'));
 const info = document.querySelector('#info');
 const dots = Array.from(main.querySelectorAll('.dot'));
+// Extend the same poster behind its edges on unusually shaped screens.
+slides.forEach(img => {
+  const backdrop = () => img.parentElement.style.setProperty('--art', 'url("' + img.currentSrc + '")');
+  img.addEventListener('load', backdrop);
+  if (img.complete) backdrop();
+});
 let index = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function schedule() {
@@ -49,7 +55,6 @@ function panel(title,copy) {
   info.showModal();
   schedule();
 }
-document.querySelector('#shop').onclick = () => panel('Shop','The shop is closed for now.');
 document.querySelector('#about').onclick = () => panel('Grand Theft Acorn: Bat City',
   'Cool Dude is a flying squirrel with a family to feed. His first job? Dig a half-empty bottle of Arctic Slime out of the BowieMart dumpster and bring it to Big Trashie for ten acorns.');
 info.onclose = schedule;

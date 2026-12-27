@@ -1,9 +1,9 @@
 :root { color-scheme: dark; background: #000; font-family: system-ui,sans-serif; --blue:#86d8ff }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-body { margin: 0 auto; --bar:clamp(52px,5vw,68px); max-width:min(2000px,calc((100dvh - var(--bar)) * 1672 / 941)) }
+body { margin:0; --bar:clamp(52px,5vw,68px) }
 header,nav,.brand,.controls { display:flex; align-items:center }
 header { justify-content:space-between; padding:0 3%; height:var(--bar) }
-.brand { gap:.36em; white-space:nowrap; font:italic 1000 clamp(15px,2vw,24px)/1 system-ui; letter-spacing:-.045em }
+.brand { min-height:44px; gap:.36em; white-space:nowrap; font:italic 1000 clamp(15px,2vw,24px)/1 system-ui; letter-spacing:-.045em }
 .brand::before { content:""; width:1.32em; height:1.5em; background:url("/bat-city/acorn-v1.svg") center 24% / 350% auto no-repeat }
 button,a { color:white; font:inherit; cursor:pointer; background:none; border:none; padding:0; text-decoration:none }
 nav { font:bold clamp(13px,1.35vw,17px) system-ui; gap:clamp(8px,1.6vw,25px) }
@@ -11,12 +11,14 @@ nav i { height:.95em; width:1px; background:#666 }
 nav a,button { display:grid; place-items:center; min-height:44px; min-width:44px }
 button:hover,a:hover { color:var(--blue) }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
-main { position:relative; container-type:inline-size }
-.stage { position:relative; aspect-ratio:1672/941; touch-action:pan-y pinch-zoom }
+main { position:relative; height:calc(100dvh - var(--bar)); min-height:235px; container-type:size }
+.stage { position:absolute; inset:0; overflow:clip; touch-action:pan-y pinch-zoom }
 img,video { display:block; width:100% }
-.stage img { position:absolute; inset:0; transition:opacity .55s ease }
-.stage img[aria-hidden=true] { opacity:0 }
-#watch { position:absolute; left:2.85%; top:64%; display:flex; justify-content:center;
+.stage picture { position:absolute; inset:0; transition:opacity .55s ease }
+.stage picture:has(img[aria-hidden=true]) { opacity:0; pointer-events:none }
+.stage img { position:absolute; inset:0; height:100%; object-fit:cover; object-position:3% 11% }
+/* The title is printed in the artwork. Keep the button below its baseline as the crop changes. */
+#watch { position:absolute; left:2.85%; top:clamp(64%, calc(11% + 29.83cqw), 81%); display:flex; justify-content:center;
   padding:0 .94em; height:2.24em; border-radius:.33em;
   background:#0be6f6; color:#080c13; box-shadow:0 3px 12px #10081c44;
   font:900 clamp(15px,2.08cqw,42px)/1 Impact, system-ui, sans-serif; font-synthesis:none }
@@ -35,21 +37,39 @@ img,video { display:block; width:100% }
 .controls:has(:focus-visible) .dot[aria-current] span::before,
 .holding .dot[aria-current] span::before { animation-play-state:paused }
 @keyframes fill { from { transform:translateY(100%) } to { transform:translateY(0) } }
-@media (prefers-reduced-motion:reduce) { .stage img { transition:none } }
+@media (prefers-reduced-motion:reduce) { .stage picture { transition:none } }
 @media (max-width: 480px) {
   .brand { font-size:clamp(12px,3.9vw,17px) }
   nav { gap:clamp(2px,calc(10vw - 31px),10px); font-size:clamp(12px,3.35vw,14px) }
 }
-@media (orientation:portrait) and (max-width:1024px) {
-  body { --bar:clamp(52px,6.7dvh,68px); max-width:70dvh }
-  main { --cta:clamp(44px,13cqw,64px); padding-bottom:env(safe-area-inset-bottom) }
-  .stage { aspect-ratio:auto; display:flex; align-items:flex-end; justify-content:center; overflow-x:clip;
-    height:min(177.69cqw + var(--cta),100dvh - var(--bar) - 50px - env(safe-area-inset-bottom)) }
-  .stage img { height:calc(100% - var(--cta)); width:auto; left:50%; transform:translateX(-50%);
+/* Preserve the type, faces and button on square, tall and ultra-wide displays. */
+@container (aspect-ratio < 1.4) or (aspect-ratio > 2.55) {
+  .stage picture::before { content:""; position:absolute; inset:-8%; background:var(--art) center/cover;
+    filter:blur(28px) brightness(.55) }
+}
+@container (aspect-ratio < 1.4) {
+  .stage img { height:71.4cqw; top:50%; transform:translateY(-50%);
+    mask-image:linear-gradient(transparent,black 4%,black 90%,transparent) }
+  #watch { top:calc(50% + 10cqw) }
+}
+@container (aspect-ratio > 2.55) {
+  .stage img { width:255cqh; left:50%; transform:translateX(-50%);
+    mask-image:linear-gradient(90deg,transparent,black 2%,black 97%,transparent) }
+  #watch { top:81%; left:calc(50% - 120cqh); font-size:4.5cqh }
+}
+@media (orientation:portrait) {
+  body { --bar:clamp(52px,6.7dvh,68px) }
+  main { --cta:clamp(44px,13vw,64px); --bottom:calc(50px + env(safe-area-inset-bottom)) }
+  .stage img { height:calc(100% - var(--cta) - var(--bottom)); width:auto; min-width:100%; object-fit:fill; top:0; left:50%; transform:translateX(-50%);
     mask-image:linear-gradient(black 95%,transparent) }
-  #watch { position:relative; left:auto; top:auto; font-size:clamp(19px,5.8cqw,28px); height:var(--cta) }
-  .controls { position:relative; bottom:auto; left:auto; transform:none; width:fit-content;
-    padding:0; margin:6px auto 0; background:transparent }
+  .stage picture::before { filter:blur(26px) brightness(.26) }
+  #watch { top:auto; bottom:var(--bottom); left:50%; transform:translateX(-50%);
+    font-size:clamp(19px,5.8cqw,28px); height:var(--cta) }
+  .controls { bottom:env(safe-area-inset-bottom); background:transparent }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  body { --bar:44px }
+  #watch { top:min(79%,max(64%,11% + 29.83cqw)) }
 }
 dialog {
   border: 0; padding: 0; background: transparent; overflow: visible;
