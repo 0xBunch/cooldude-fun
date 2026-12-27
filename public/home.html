@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Watch the Grand Theft Acorn: Bat City teaser and meet Cool Dude, a flying squirrel with a family to feed. Coming 2027 from Cool Dude Studios.">
+<meta property="og:title" content="Grand Theft Acorn: Bat City">
+<meta property="og:image" content="https://cooldude.fun/bat-city/bottle-hero-v4.webp">
+<title>Grand Theft Acorn • Bat City — Cool Dude Studios</title>
+<link rel="icon" href="/bat-city/acorn-v1.svg">
+<link rel="stylesheet" href="/bat-city.css">
+<script defer src="/bat-city.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">COOL DUDE STUDIOS</div>
+  <nav aria-label="Main">
+    <a href="/arcade">Arcade</a>
+    <i></i><button id="shop" aria-haspopup="dialog">Shop</button><i></i><button id="about" aria-haspopup="dialog">About</button>
+  </nav>
+</header>
+<main aria-label="Grand Theft Acorn: Bat City" aria-roledescription="carousel">
+  <h1 class="sr-only">Grand Theft Acorn: Bat City</h1>
+  <div class="stage">
+    <picture>
+      <source media="(orientation:portrait) and (max-width:1024px)" srcset="/bat-city/bottle-portrait-v2.webp">
+      <img src="/bat-city/bottle-hero-v4.webp" fetchpriority="high" draggable="false" alt="Half a bottle. Ten acorns. Cool Dude hands Big Trashie the Arctic Slime.">
+    </picture>
+    <picture>
+      <source media="(orientation:portrait) and (max-width:1024px)" srcset="/bat-city/dragon-portrait-v1.webp">
+      <img src="/bat-city/dragon-hero-v1.webp" fetchpriority="low" draggable="false" aria-hidden="true"
+           alt="Three rolls. One dragon. Cool Dude lifts a gold acorn as French Fry and Dude watch the sleeping dragon.">
+    </picture>
+    <picture>
+      <source media="(orientation:portrait) and (max-width:1024px)" srcset="/bat-city/pearl-portrait-v1.webp">
+      <img src="/bat-city/pearl-hero-v1.webp" fetchpriority="low" draggable="false" aria-hidden="true"
+           alt="One breath. 25 acorns. Cool Dude dives for the Pearl Acorn at Buoy Springs.">
+    </picture>
+    <picture>
+      <source media="(orientation:portrait) and (max-width:1024px)" srcset="/bat-city/chicken-portrait-v1.webp">
+      <img src="/bat-city/chicken-hero-v1.webp" fetchpriority="low" draggable="false" aria-hidden="true"
+           alt="High stakes. Extra crispy. Cool Dude loads a chicken bite in his slingshot atop the Airwiggle.">
+    </picture>
+    <button id="watch" aria-label="Watch Teaser" aria-haspopup="dialog">
+      <svg viewBox="0 0 145 24" aria-hidden="true">
+        <path d="M1 5 13 12 1 19Z"/>
+        <text x="23" y="20" font-size="20" letter-spacing=".5" transform="skewX(-9)"
+              textLength="121" lengthAdjust="spacingAndGlyphs">WATCH TEASER</text>
+      </svg>
+    </button>
+  </div>
+  <div class="controls">
+    <button class="dot" aria-label="Dumpster Dive"><span></span></button>
+    <button class="dot" aria-label="The Sleeping Dragon"><span></span></button>
+    <button class="dot" aria-label="Buoy Springs Treasure"><span></span></button>
+    <button class="dot" aria-label="Chicken Blast"><span></span></button>
+  </div>
+</main>
+<dialog id="info" aria-labelledby="heading">
+  <form method="dialog"><button class="close" aria-label="Close">Close ×</button></form>
+  <h2 id="heading"></h2><p></p>
+</dialog>
+<dialog id="player" aria-label="Grand Theft Acorn: Bat City teaser">
+  <button class="close" aria-label="Close">Close ×</button>
+  <video controls playsinline preload="none" aria-label="Bat City retro guitar teaser"
+         src="/bat-city/teaser-v1.mp4"></video>
+  <p role="alert" hidden>Couldn’t play the teaser. <a href="/bat-city/teaser-v1.mp4">Open the MP4</a></p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,64 @@
+:root { color-scheme: dark; background: #000; font-family: system-ui,sans-serif; --blue:#86d8ff }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+body { margin: 0 auto; --bar:clamp(52px,5vw,68px); max-width:min(2000px,calc((100dvh - var(--bar)) * 1672 / 941)) }
+header,nav,.brand,.controls { display:flex; align-items:center }
+header { justify-content:space-between; padding:0 3%; height:var(--bar) }
+.brand { gap:.36em; white-space:nowrap; font:italic 1000 clamp(15px,2vw,24px)/1 system-ui; letter-spacing:-.045em }
+.brand::before { content:""; width:1.32em; height:1.5em; background:url("/bat-city/acorn-v1.svg") center 24% / 350% auto no-repeat }
+button,a { color:white; font:inherit; cursor:pointer; background:none; border:none; padding:0; text-decoration:none }
+nav { font:bold clamp(13px,1.35vw,17px) system-ui; gap:clamp(8px,1.6vw,25px) }
+nav i { height:.95em; width:1px; background:#666 }
+nav a,button { display:grid; place-items:center; min-height:44px; min-width:44px }
+button:hover,a:hover { color:var(--blue) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+main { position:relative; container-type:inline-size }
+.stage { position:relative; aspect-ratio:1672/941; touch-action:pan-y pinch-zoom }
+img,video { display:block; width:100% }
+.stage img { position:absolute; inset:0; transition:opacity .55s ease }
+.stage img[aria-hidden=true] { opacity:0 }
+#watch { position:absolute; left:2.85%; top:64%; display:flex; justify-content:center;
+  padding:0 .94em; height:2.24em; border-radius:.33em;
+  background:#0be6f6; color:#080c13; box-shadow:0 3px 12px #10081c44;
+  font:900 clamp(15px,2.08cqw,42px)/1 Impact, system-ui, sans-serif; font-synthesis:none }
+#watch svg { width:7.25em; height:1.2em; fill:currentColor }
+@media (hover:hover) { #watch:hover { background:#fff } }
+#watch:focus-visible { background:#fff }
+#watch:active { background:#09c5d3 }
+.controls { position:absolute; bottom:1.5%; left:50%; transform:translateX(-50%);
+  padding:0 6px; border-radius:32px; background:#09030c99 }
+.dot { width:44px }
+.dot span { display:block; width:9px; height:9px; background:#ffffffb3; border-radius:50%; overflow:hidden }
+.dot:hover span { background:white }
+.dot[aria-current] span { background:#172129; outline:2px solid #0be6f6; transform:scale(1.25) }
+.dot[aria-current] span::before { content:""; display:block; height:100%; background:#0be6f6;
+  animation:fill 7.5s linear forwards }
+.controls:has(:focus-visible) .dot[aria-current] span::before,
+.holding .dot[aria-current] span::before { animation-play-state:paused }
+@keyframes fill { from { transform:translateY(100%) } to { transform:translateY(0) } }
+@media (prefers-reduced-motion:reduce) { .stage img { transition:none } }
+@media (max-width: 480px) {
+  .brand { font-size:clamp(12px,3.9vw,17px) }
+  nav { gap:clamp(2px,calc(10vw - 31px),10px); font-size:clamp(12px,3.35vw,14px) }
+}
+@media (orientation:portrait) and (max-width:1024px) {
+  body { --bar:clamp(52px,6.7dvh,68px); max-width:70dvh }
+  main { --cta:clamp(44px,13cqw,64px); padding-bottom:env(safe-area-inset-bottom) }
+  .stage { aspect-ratio:auto; display:flex; align-items:flex-end; justify-content:center; overflow-x:clip;
+    height:min(177.69cqw + var(--cta),100dvh - var(--bar) - 50px - env(safe-area-inset-bottom)) }
+  .stage img { height:calc(100% - var(--cta)); width:auto; left:50%; transform:translateX(-50%);
+    mask-image:linear-gradient(black 95%,transparent) }
+  #watch { position:relative; left:auto; top:auto; font-size:clamp(19px,5.8cqw,28px); height:var(--cta) }
+  .controls { position:relative; bottom:auto; left:auto; transform:none; width:fit-content;
+    padding:0; margin:6px auto 0; background:transparent }
+}
+dialog {
+  border: 0; padding: 0; background: transparent; overflow: visible;
+  width: min(96vw, 1600px, calc((100dvh - 72px) * 16 / 9));
+  max-width: none; max-height: none;
+}
+dialog::backdrop { background: rgb(7 2 13 / 96%) }
+.close { display: block; margin: 0 0 8px auto; padding: 0 18px; height: 44px; border-radius:30px;
+  border: 1px solid #fff9; background: #21072c }
+#info { width:min(82vw,440px); line-height:1.6 }
+h2 { color:var(--blue); margin:0; font-size:2rem }
+video { aspect-ratio: 16 / 9; background: black }

@@ -3,6 +3,7 @@
 // This is the origin that holds the gate cookie, so it ships a strict CSP.
 
 import { Hono, type Context } from 'hono';
+import { serveStatic } from '@hono/node-server/serve-static';
 import { readFileSync } from 'fs';
 import { createHash } from 'crypto';
 import { join } from 'path';
@@ -16,6 +17,9 @@ const asset = (name: string): string => readFileSync(join(PUBLIC_DIR, name), 'ut
 
 // Read static assets once at startup — they ship with the deploy.
 const FILES = {
+  'home.html': asset('home.html'),
+  'bat-city.css': asset('bat-city.css'),
+  'bat-city.js': asset('bat-city.js'),
   'index.html': asset('index.html'),
   'make.html': asset('make.html'),
   'make.js': asset('make.js'),
@@ -28,7 +32,7 @@ type AssetName = keyof typeof FILES;
 // deploy busts the browser/CDN cache. Cloudflare overrides our Cache-Control TTL,
 // so versioned URLs are the reliable cache-bust.
 const ASSET_VER = createHash('sha1')
-  .update(FILES['shell.css'] + FILES['shell.js'] + FILES['index.html'] + FILES['make.js'])
+  .update(Object.values(FILES).join('\n'))
   .digest('hex')
   .slice(0, 8);
 
@@ -50,7 +54,7 @@ function htmlPage(name: AssetName) {
     c.header('X-Frame-Options', 'SAMEORIGIN');
     c.header('Content-Security-Policy', CSP);
     c.header('Cache-Control', 'no-cache'); // always revalidate HTML so fresh ?v= links are seen
-    const html = FILES[name].replace(/(\/(?:shell\.css|shell\.js|make\.js))"/g, `$1?v=${ASSET_VER}"`);
+    const html = FILES[name].replace(/(\/[\w-]+\.(?:css|js))"/g, `$1?v=${ASSET_VER}"`);
     return c.body(html);
   };
 }
@@ -64,7 +68,19 @@ function staticAsset(name: AssetName, type: string) {
   };
 }
 
-shell.get('/', htmlPage('index.html'));
+shell.get('/', htmlPage('home.html'));
+shell.get('/arcade', htmlPage('index.html'));
+shell.get('/arcade/', (c) => c.redirect('/arcade'));
+shell.get('/bat-city.css', staticAsset('bat-city.css', 'text/css; charset=utf-8'));
+shell.get('/bat-city.js', staticAsset('bat-city.js', 'application/javascript; charset=utf-8'));
+// Versioned artwork and video. Stream byte ranges so the player can seek.
+shell.get('/bat-city/:file', serveStatic({
+  root: PUBLIC_DIR,
+  onFound: (_, c) => {
+    c.header('Cache-Control', 'public, max-age=31536000, immutable');
+    c.header('Accept-Ranges', 'bytes');
+  },
+}));
 shell.get('/make', htmlPage('make.html'));
 shell.get('/make.js', staticAsset('make.js', 'application/javascript; charset=utf-8'));
 shell.get('/shell.css', staticAsset('shell.css', 'text/css; charset=utf-8'));

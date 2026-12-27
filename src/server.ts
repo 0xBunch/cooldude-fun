@@ -37,7 +37,7 @@ app.use('*', async (c, next) => {
   // Mismatch. A stray hit on the games host (its bare root, a typo) is not a real
   // route — send the visitor to the arcade instead of a dead 404. A game route on
   // the public host stays a 404: those URLs exist only on the games origin.
-  if (onGamesHost) return c.redirect(config.publicBaseUrl, 302);
+  if (onGamesHost) return c.redirect(new URL('/arcade', config.publicBaseUrl).href, 302);
   return c.text('Not found', 404);
 });
 
