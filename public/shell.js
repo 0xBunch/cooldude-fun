@@ -150,7 +150,7 @@
       var cb = pendingAfterNick; pendingAfterNick = null;
       if (cb) cb();
     });
-    $('change-name').addEventListener('click', function () { ensureNickname(); });
+    $('change-name').addEventListener('click', openNicknameModal);
   }
   function renderWhoami() {
     if (state.nickname) $('whoami-name').textContent = state.nickname;
@@ -162,7 +162,19 @@
     getJSON('/api/games').then(function (games) {
       state.games = Array.isArray(games) ? games : [];
       renderGames();
+      openGameFromLink();
     }).catch(function () { state.games = []; renderGames(); });
+  }
+
+  // /arcade#rocket-dodge opens that game. The hash is cleared on use so Back to
+  // games and a refresh land on the gallery.
+  function openGameFromLink() {
+    var slug = '';
+    try { slug = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    var game = state.games.filter(function (g) { return g.slug === slug; })[0];
+    if (!game) return;
+    history.replaceState(null, '', location.pathname);
+    openGame(game);
   }
 
   function renderGames() {

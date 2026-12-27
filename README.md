@@ -1,6 +1,12 @@
-# COOL DUDEZ ARCADE 🕹️
+# cooldude.fun
 
-A tiny home for James's mini web games, at **cooldude.fun**. Drop a game's
+The home of COOL DUDE. The homepage at `/` introduces the character and links to
+the arcade, Grand Theft Acorn: Bat City and the YouTube channel. Brand colors and
+type for it are in `public/theme.css`; its art is in `public/img/`.
+
+## The Cool Dude Arcade 🕹️
+
+A tiny home for James's mini web games, at **cooldude.fun/arcade**. Drop a game's
 `.html` file into a Google Drive folder and it shows up in the arcade within a
 minute — friends play it and chase a shared live leaderboard.
 
@@ -16,7 +22,8 @@ One small Node service does everything:
   the arcade's cookies or storage, and reports scores to the shell only via
   `postMessage`. The shell is the only thing that submits scores.
 - **Shared leaderboard.** Nicknames only (remembered on-device, no logins).
-- **No login, no code.** Open the URL and play.
+- **No login, no code.** Open the URL and play. `/arcade#rocket-dodge` opens that
+  game directly.
 
 ```
 cooldude.fun (shell + /api + thumbs)  ──frames──▶  games.cooldude.fun (/g/:slug, sandboxed)

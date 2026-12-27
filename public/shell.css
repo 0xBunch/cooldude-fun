@@ -79,7 +79,7 @@ main {
     radial-gradient(46% 40% at 88% 94%, rgba(255, 43, 214, 0.18), transparent 70%),
     radial-gradient(34% 30% at 92% 14%, rgba(255, 230, 0, 0.07), transparent 70%);
 }
-.bg-grid {
+#arcade-bg > .bg-grid {
   left: -30%; right: -30%; top: auto; bottom: 0; height: 46%;
   background-image:
     repeating-linear-gradient(to right, rgba(0, 229, 255, 0.5) 0 1px, transparent 1px 36px),

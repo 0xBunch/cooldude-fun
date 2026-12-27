@@ -1,0 +1,26 @@
+/* COOL DUDE brand tokens. Change colors, type and the wordmark look here;
+ * home.css only refers to these names. Colors are sampled from the character
+ * art: his shades, fur and ink line. */
+:root {
+  --cd-ink: #17101f;
+  --cd-white: #ffffff;
+  --cd-belly: #ffd9a3;
+  --cd-violet: #9a1fe8;
+  --cd-magenta: #d9388f;
+  --cd-orange: #ff7a1a;
+  --cd-gold: #f2b929;
+  --cd-teal: #38b6c4;
+  --cd-blue: #4a5fdc;
+
+  /* The lens of his shades, edge to edge. */
+  --cd-lens: linear-gradient(90deg,
+    var(--cd-blue) 0%, var(--cd-teal) 9%, var(--cd-gold) 19%, var(--cd-orange) 28%,
+    var(--cd-magenta) 38%, var(--cd-violet) 50%, var(--cd-magenta) 62%,
+    var(--cd-orange) 72%, var(--cd-gold) 81%, var(--cd-teal) 91%, var(--cd-blue) 100%);
+
+  --cd-font-display: 'Bungee', 'Arial Black', sans-serif;
+  --cd-font-body: 'Rubik', system-ui, sans-serif;
+
+  --cd-line: 4px;
+  --cd-radius: 14px;
+}

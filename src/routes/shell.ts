@@ -3,11 +3,12 @@
 // This is the origin that holds the gate cookie, so it ships a strict CSP.
 
 import { Hono, type Context } from 'hono';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { createHash } from 'crypto';
 import { join } from 'path';
 import { config } from '../config';
 import { getThumb } from '../cache';
+import { mimeForName } from '../drive';
 
 export const shell = new Hono();
 
@@ -16,7 +17,11 @@ const asset = (name: string): string => readFileSync(join(PUBLIC_DIR, name), 'ut
 
 // Read static assets once at startup — they ship with the deploy.
 const FILES = {
-  'index.html': asset('index.html'),
+  'home.html': asset('home.html'),
+  'home.css': asset('home.css'),
+  'home.js': asset('home.js'),
+  'theme.css': asset('theme.css'),
+  'arcade.html': asset('arcade.html'),
   'make.html': asset('make.html'),
   'make.js': asset('make.js'),
   'shell.css': asset('shell.css'),
@@ -28,7 +33,7 @@ type AssetName = keyof typeof FILES;
 // deploy busts the browser/CDN cache. Cloudflare overrides our Cache-Control TTL,
 // so versioned URLs are the reliable cache-bust.
 const ASSET_VER = createHash('sha1')
-  .update(FILES['shell.css'] + FILES['shell.js'] + FILES['index.html'] + FILES['make.js'])
+  .update(Object.values(FILES).join(''))
   .digest('hex')
   .slice(0, 8);
 
@@ -50,7 +55,7 @@ function htmlPage(name: AssetName) {
     c.header('X-Frame-Options', 'SAMEORIGIN');
     c.header('Content-Security-Policy', CSP);
     c.header('Cache-Control', 'no-cache'); // always revalidate HTML so fresh ?v= links are seen
-    const html = FILES[name].replace(/(\/(?:shell\.css|shell\.js|make\.js))"/g, `$1?v=${ASSET_VER}"`);
+    const html = FILES[name].replace(/(\/(?:shell\.css|shell\.js|make\.js|home\.css|home\.js|theme\.css))"/g, `$1?v=${ASSET_VER}"`);
     return c.body(html);
   };
 }
@@ -64,7 +69,25 @@ function staticAsset(name: AssetName, type: string) {
   };
 }
 
-shell.get('/', htmlPage('index.html'));
+shell.get('/', htmlPage('home.html'));
+shell.get('/arcade', htmlPage('arcade.html'));
+shell.get('/arcade/', (c) => c.redirect('/arcade', 301));
+shell.get('/theme.css', staticAsset('theme.css', 'text/css; charset=utf-8'));
+shell.get('/home.css', staticAsset('home.css', 'text/css; charset=utf-8'));
+shell.get('/home.js', staticAsset('home.js', 'application/javascript; charset=utf-8'));
+
+// Brand art. Read once at startup, so only files that shipped can be served.
+const IMAGES = new Map(
+  readdirSync(join(PUBLIC_DIR, 'img')).map((name) => [name, readFileSync(join(PUBLIC_DIR, 'img', name))])
+);
+shell.get('/img/:name', (c) => {
+  const name = c.req.param('name');
+  const image = IMAGES.get(name);
+  if (!image) return c.text('Not found', 404);
+  c.header('Content-Type', mimeForName(name));
+  c.header('Cache-Control', 'public, max-age=86400');
+  return c.body(new Uint8Array(image));
+});
 shell.get('/make', htmlPage('make.html'));
 shell.get('/make.js', staticAsset('make.js', 'application/javascript; charset=utf-8'));
 shell.get('/shell.css', staticAsset('shell.css', 'text/css; charset=utf-8'));
