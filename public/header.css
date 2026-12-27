@@ -10,6 +10,7 @@
 .studio-bar nav a { gap:.45em }
 .studio-bar nav i { width:1px; height:1.25em; background:#565656 }
 .studio-bar nav svg { width:1.45em; height:1.45em }
+.studio-bar nav .external { width:1em; height:1em; margin-left:-.15em }
 .arcade-link { position:relative; isolation:isolate; padding:0 .85em; color:var(--aqua) }
 .arcade-link::before {
   content:""; position:absolute; inset:clamp(2px,32px - var(--bar) / 2,5px) 0;
@@ -21,15 +22,17 @@
   .arcade-link:hover { color:#080c13 }
   .arcade-link:hover::before { background:white; border-color:white }
 }
-@media (max-width:480px) {
-  .brand { font-size:clamp(12px,3.6vw,17px) }
-  .studio-bar nav { font-size:clamp(11px,3.05vw,14px); gap:.65em }
-  .studio-bar nav a { gap:.32em }
-  .arcade-link { padding-inline:.6em }
-}
-@media (max-width:359px) {
-  .studio-bar nav a { flex-direction:column; justify-content:center; gap:2px }
-  .studio-bar nav { gap:.8em; font-size:11px }
-  .arcade-link::before { inset:0 }
-  .studio-bar nav svg { width:18px; height:18px }
+@media (max-width:600px), (pointer:coarse) and (max-height:500px) {
+  .studio-bar { padding-inline:4% 2% }
+  .brand { font-size:clamp(17px,4.8vw,21px) }
+  .brand .studios, .studio-bar nav span, .studio-bar nav i, .videos-link .external, .arcade-link::before { display:none }
+  .studio-bar nav { gap:8px }
+  .studio-bar nav a { justify-content:center; padding:0 }
+  .studio-bar nav svg { width:26px; height:26px }
+  .arcade-link { color:white }
+  .arcade-link[aria-current], .arcade-link:hover { color:var(--aqua) }
+  .arcade-link[aria-current]::after {
+    content:""; position:absolute; bottom:1px; width:20px; height:3px;
+    background:currentColor; border-radius:2px;
+  }
 }
