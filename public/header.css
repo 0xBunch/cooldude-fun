@@ -1,0 +1,38 @@
+:root { --bar:clamp(52px,5vw,68px); --aqua:#0be6f6 }
+@media (orientation:portrait) { :root { --bar:clamp(52px,6.7dvh,68px) } }
+@media (orientation:landscape) and (max-height:500px) { :root { --bar:44px } }
+.studio-bar, .studio-bar a, .studio-bar nav { display:flex; align-items:center }
+.studio-bar { justify-content:space-between; height:var(--bar); padding:0 3%; background:black; color:white }
+.studio-bar a { min-width:44px; min-height:44px; white-space:nowrap }
+.brand { gap:.36em; font:italic 1000 clamp(15px,2vw,24px)/1 system-ui; letter-spacing:-.045em }
+.brand::before { content:""; width:1.32em; height:1.5em; background:url("/bat-city/acorn-v1.svg") center 24% / 350% auto no-repeat }
+.studio-bar nav { gap:1.15em; font:750 clamp(13px,1.15vw,17px)/1 system-ui; letter-spacing:.025em }
+.studio-bar nav a { gap:.45em }
+.studio-bar nav i { width:1px; height:1.25em; background:#565656 }
+.studio-bar nav svg { width:1.45em; height:1.45em }
+.studio-bar nav .external { width:1em; height:1em; margin-left:-.15em }
+.arcade-link { position:relative; isolation:isolate; padding:0 .85em; color:var(--aqua) }
+.arcade-link::before {
+  content:""; position:absolute; inset:clamp(2px,32px - var(--bar) / 2,5px) 0;
+  border:2px solid var(--aqua); border-radius:.48em; z-index:-1;
+}
+.arcade-link[aria-current] { color:#080c13 }
+.arcade-link[aria-current]::before { background:var(--aqua) }
+@media (hover:hover) {
+  .arcade-link:hover { color:#080c13 }
+  .arcade-link:hover::before { background:white; border-color:white }
+}
+@media (max-width:600px), (pointer:coarse) and (max-height:500px) {
+  .studio-bar { padding-inline:4% 2% }
+  .brand { font-size:min(4.8vw,8vw - 10.7px,21px) }
+  .studio-bar nav span, .studio-bar nav i, .videos-link .external, .arcade-link::before { display:none }
+  .studio-bar nav { gap:8px }
+  .studio-bar nav a { justify-content:center; padding:0 }
+  .studio-bar nav svg { width:26px; height:26px }
+  .arcade-link { color:white }
+  .arcade-link[aria-current], .arcade-link:hover { color:var(--aqua) }
+  .arcade-link[aria-current]::after {
+    content:""; position:absolute; bottom:1px; width:20px; height:3px;
+    background:currentColor; border-radius:2px;
+  }
+}

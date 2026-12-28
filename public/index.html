@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Cool Dudez Arcade · Cool Dude Studios</title>
+<link rel="icon" href="/bat-city/acorn-v1.svg">
+<link rel="stylesheet" href="/shell.css">
+
+</head>
+<body>
+  <!-- studio-header -->
+
+  <main>
+    <section id="home" aria-labelledby="home-title">
+      <h1 id="home-title" class="sr-only">Cool Dudez Arcade</h1>
+      <div id="game-grid" class="grid"></div>
+      <div id="empty" hidden>
+        <h2>No games yet!</h2>
+      </div>
+      <footer class="tools">
+        <button id="change-name" type="button" aria-haspopup="dialog" title="Change arcade name">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
+          <span id="whoami-name">Set player name</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 17 14-14 4 4-14 14H3zM14 6l4 4"/></svg>
+        </button>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Mute sound" aria-pressed="true">
+    <svg class="ico-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="ico-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+      </footer>
+    </section>
+    <section id="play" class="view view-play" hidden aria-labelledby="play-title">
+      <header class="play-head">
+        <button id="back-btn" class="iconbtn" type="button" aria-label="Back to games">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h2 id="play-title" class="play-title">Game</h2>
+        <span class="nick-chip"><span id="play-nick" class="nick">DUDE</span></span>
+        <button id="scores-btn" class="iconbtn" type="button" aria-label="Show top scores">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h12v3a6 6 0 0 1-12 0V4zM4 5h2M18 5h2M9 20h6M12 14v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </header>
+      <div id="frame-wrap" class="frame-wrap"></div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <template id="game-card">
+    <article class="tile">
+      <div class="copy">
+        <h2 class="tile-title"></h2>
+        <div class="actions">
+          <button class="btn tile-play"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path fill="currentColor" d="M1 1 15 9 1 17Z"/></svg><span>Play now</span></button>
+          <button class="tile-scores" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h12v3a6 6 0 0 1-12 0V4zM4 5h2M18 5h2M9 20h6M12 14v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Top scores</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="shootout">
+    <picture>
+      <source media="(orientation:portrait)" srcset="/bat-city/shootout-portrait-v1.webp">
+      <img class="tile-thumb" alt="" src="/bat-city/shootout-hero-v1.webp" fetchpriority="high">
+    </picture>
+    <svg class="shootout-title" viewBox="0 0 400 290" aria-hidden="true">
+      <g transform="translate(38 0) skewX(-8)" fill="#fff4d5" font-size="99">
+        <text y="79" textLength="308" lengthAdjust="spacingAndGlyphs" fill="white">MONTY’S</text>
+        <text y="168" textLength="377" lengthAdjust="spacingAndGlyphs">WORLD CUP</text>
+        <text y="257" textLength="377" lengthAdjust="spacingAndGlyphs">SHOOTOUT</text>
+        <path fill="#ff3c8e" d="M2 278Q130 255 358 270Q160 268 5 286Z"/>
+      </g>
+    </svg>
+  </template>
+
+  <dialog id="nickname-modal" aria-labelledby="nick-title">
+    <div class="sheet-head">
+      <h2 id="nick-title">Your arcade name</h2>
+      <button id="nick-close" class="iconbtn" aria-label="Cancel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </div>
+    <p>Choose a nickname for the leaderboard.</p>
+    <form id="nickname-form" autocomplete="off">
+      <input id="nickname-input" class="field" autofocus type="text" placeholder="e.g. JBOLT" aria-label="Your arcade name" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" required />
+      <p id="nickname-error" role="alert" hidden></p>
+      <button class="btn" type="submit">Save name</button>
+    </form>
+  </dialog>
+
+  <dialog id="leaderboard-modal" aria-labelledby="lb-title">
+    <div class="sheet-head">
+      <h2 id="lb-title">Top scores</h2>
+      <button id="lb-close" class="iconbtn" aria-label="Close scores"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </div>
+    <p id="lb-game"></p>
+    <ol id="lb-list"></ol>
+    <p id="lb-empty" hidden>No scores yet. Be the first!</p>
+  </dialog>
+  <script src="/shell.js"></script>
+</body>
+</html>

@@ -4,17 +4,6 @@
 (function () {
   'use strict';
 
-  var ACCENTS = [
-    { c: 'var(--cyan)', g: 'rgba(0,229,255,.32)' },
-    { c: 'var(--magenta)', g: 'rgba(255,43,214,.32)' },
-    { c: 'var(--yellow)', g: 'rgba(255,230,0,.30)' },
-    { c: 'var(--ice)', g: 'rgba(125,249,255,.30)' },
-  ];
-
-  var ICON = '<svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M7 9h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14 15h-4l-1.8 1A3 3 0 0 1 3 14v-1a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
-    '<path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-
   var state = {
     gamesBaseUrl: '',
     nickname: localStorage.getItem('cd_nickname') || '',
@@ -131,8 +120,7 @@
   function openNicknameModal() {
     $('nickname-error').hidden = true;
     $('nickname-input').value = state.nickname || '';
-    $('nickname-modal').hidden = false;
-    setTimeout(function () { $('nickname-input').focus(); }, 30);
+    $('nickname-modal').showModal();
   }
   function initNickname() {
     $('nickname-form').addEventListener('submit', function (e) {
@@ -145,12 +133,14 @@
       state.nickname = val;
       localStorage.setItem('cd_nickname', val);
       sfx.select();
-      $('nickname-modal').hidden = true;
+      $('nickname-modal').close();
       renderWhoami();
       var cb = pendingAfterNick; pendingAfterNick = null;
       if (cb) cb();
     });
     $('change-name').addEventListener('click', openNicknameModal);
+    $('nick-close').addEventListener('click', function () { $('nickname-modal').close(); });
+    $('nickname-modal').addEventListener('close', function () { pendingAfterNick = null; });
   }
   function renderWhoami() {
     if (state.nickname) $('whoami-name').textContent = state.nickname;
@@ -162,19 +152,7 @@
     getJSON('/api/games').then(function (games) {
       state.games = Array.isArray(games) ? games : [];
       renderGames();
-      openGameFromLink();
     }).catch(function () { state.games = []; renderGames(); });
-  }
-
-  // /arcade#rocket-dodge opens that game. The hash is cleared on use so Back to
-  // games and a refresh land on the gallery.
-  function openGameFromLink() {
-    var slug = '';
-    try { slug = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
-    var game = state.games.filter(function (g) { return g.slug === slug; })[0];
-    if (!game) return;
-    history.replaceState(null, '', location.pathname);
-    openGame(game);
   }
 
   function renderGames() {
@@ -183,51 +161,44 @@
     $('empty').hidden = state.games.length > 0;
     grid.hidden = state.games.length === 0;
 
-    state.games.forEach(function (game, i) {
-      var accent = ACCENTS[i % ACCENTS.length];
-      var tile = document.createElement('button');
-      tile.className = 'tile';
-      tile.type = 'button';
-      tile.setAttribute('role', 'listitem');
-      tile.style.setProperty('--accent', accent.c);
-      tile.style.setProperty('--accent-glow', accent.g);
-
-      if (game.thumbUrl) {
+    state.games.forEach(function (game) {
+      var card = $('game-card').content.firstElementChild.cloneNode(true);
+      var title = card.querySelector('.tile-title');
+      title.textContent = game.title;
+      if (game.slug === 'monty-s-world-cup-shootout' && !game.thumbUrl) {
+        var art = $('shootout').content.cloneNode(true);
+        title.classList.add('sr-only');
+        title.after(art.querySelector('.shootout-title'));
+        card.prepend(art);
+        card.classList.add('shootout');
+      } else if (game.thumbUrl) {
         var img = document.createElement('img');
         img.className = 'tile-thumb';
         img.src = game.thumbUrl;
         img.alt = '';
-        img.loading = 'lazy';
-        tile.appendChild(img);
-      } else {
-        var iconWrap = document.createElement('div');
-        iconWrap.innerHTML = ICON;
-        tile.appendChild(iconWrap.firstChild);
+        card.prepend(img);
       }
-
-      var title = document.createElement('div');
-      title.className = 'tile-title';
-      title.textContent = game.title;
-      tile.appendChild(title);
-
-      var play = document.createElement('span');
-      play.className = 'tile-play';
-      play.textContent = '▶ PLAY';
-      tile.appendChild(play);
-
-      tile.addEventListener('click', function () { openGame(game); });
-      grid.appendChild(tile);
+      var play = card.querySelector('.tile-play');
+      play.setAttribute('aria-label', 'Play ' + game.title);
+      play.addEventListener('click', function () { openGame(game, play); });
+      var scores = card.querySelector('.tile-scores');
+      scores.setAttribute('aria-label', 'Top scores for ' + game.title);
+      scores.addEventListener('click', function () { openLeaderboard(game); });
+      grid.appendChild(card);
     });
   }
 
   // ── play ─────────────────────────────────────────────────────────────────
-  function openGame(game) {
+  var lastPlay;
+  function openGame(game, button) {
+    lastPlay = button;
     sfx.select();
     ensureNickname(function () {
       state.currentGame = game;
       $('play-title').textContent = game.title;
       renderWhoami();
       showView('play');
+      $('back-btn').focus();
 
       var wrap = $('frame-wrap');
       wrap.textContent = '';
@@ -258,6 +229,7 @@
     state.currentGame = null;
     hideToast();
     showView('home');
+    if (lastPlay) lastPlay.focus();
   }
 
   // The single trusted entry point for scores. Validates the message is from our
@@ -320,12 +292,15 @@
   function hideToast() { $('toast').hidden = true; }
 
   // ── leaderboard ──────────────────────────────────────────────────────────
-  function openLeaderboard() {
-    if (!state.currentGame) return;
-    $('lb-title').textContent = 'Top scores — ' + state.currentGame.title;
-    getJSON('/api/scores/' + encodeURIComponent(state.currentGame.slug) + '?limit=10')
-      .then(renderLeaderboard).catch(function () { renderLeaderboard([]); });
-    $('leaderboard-modal').hidden = false;
+  function openLeaderboard(game) {
+    $('lb-game').textContent = game.title;
+    $('lb-list').textContent = '';
+    $('lb-empty').hidden = true;
+    $('leaderboard-modal').showModal();
+    getJSON('/api/scores/' + encodeURIComponent(game.slug) + '?limit=10')
+      .then(function (rows) {
+        if ($('lb-game').textContent === game.title) renderLeaderboard(rows);
+      }).catch(function () { $('lb-list').textContent = 'Scores are unavailable right now.'; });
   }
   function renderLeaderboard(top) {
     var list = $('lb-list');
@@ -346,11 +321,9 @@
   // ── wiring ───────────────────────────────────────────────────────────────
   function initPlay() {
     $('back-btn').addEventListener('click', closePlay);
-    $('scores-btn').addEventListener('click', openLeaderboard);
-    $('lb-close').addEventListener('click', function () { $('leaderboard-modal').hidden = true; });
-    $('leaderboard-modal').addEventListener('click', function (e) {
-      if (e.target === $('leaderboard-modal')) $('leaderboard-modal').hidden = true;
-    });
+    $('scores-btn').addEventListener('click', function () { openLeaderboard(state.currentGame); });
+    $('lb-close').addEventListener('click', function () { $('leaderboard-modal').close(); });
+
     window.addEventListener('message', onMessage);
   }
 
