@@ -17,8 +17,9 @@ One small Node service does everything:
   `postMessage`. The shell is the only thing that submits scores.
 - **Shared leaderboard.** Nicknames only (remembered on-device, no logins).
 - **No login, no code.** Open the URL and play.
-- **Every game has a link.** `cooldude.fun/arcade#rocket-dodge` opens that game.
-  The address updates when you open one, so copy it to share.
+- **Every game has a short link.** `cooldude.fun/arcade#rocketdodge` opens that
+  game. The address updates when you open one, so copy it to share. For a long
+  title, pick a short link in `src/slug.ts`.
 
 ```
 cooldude.fun (shell + /api + thumbs)  ──frames──▶  games.cooldude.fun (/g/:slug, sandboxed)
@@ -115,7 +116,7 @@ curl -X DELETE https://cooldude.fun/api/scores/<id> -H "x-admin-token: $ADMIN_TO
 | Route | |
 |---|---|
 | `GET /api/session` | `{ gamesBaseUrl }` |
-| `GET /api/games` | `[{ slug, title, thumbUrl }]` |
+| `GET /api/games` | `[{ slug, link, title, thumbUrl }]` |
 | `GET /api/scores/:slug?limit=10` | top scores |
 | `POST /api/scores` | `{ slug, nickname, score }` |
 | `DELETE /api/scores/:id` | owner-only (`x-admin-token`) |

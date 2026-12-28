@@ -5,6 +5,7 @@ import { config } from '../config';
 import { cleanNickname, cleanScore } from '../validate';
 import { allow } from '../ratelimit';
 import { getGames, getGame } from '../cache';
+import { toLink } from '../slug';
 import { topScores, insertScore, deleteScore } from '../db';
 
 export const api = new Hono();
@@ -20,6 +21,7 @@ api.get('/games', async (c) => {
   return c.json(
     games.map((g) => ({
       slug: g.slug,
+      link: toLink(g.slug),
       title: g.title,
       thumbUrl: g.thumbFileId ? `/thumb/${g.slug}` : null,
     }))
