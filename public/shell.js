@@ -152,6 +152,7 @@
     getJSON('/api/games').then(function (games) {
       state.games = Array.isArray(games) ? games : [];
       renderGames();
+      openLinkedGame();
     }).catch(function () { state.games = []; renderGames(); });
   }
 
@@ -195,6 +196,7 @@
     sfx.select();
     ensureNickname(function () {
       state.currentGame = game;
+      history.replaceState(null, '', '#' + encodeURIComponent(game.link));
       $('play-title').textContent = game.title;
       renderWhoami();
       showView('play');
@@ -212,6 +214,17 @@
     });
   }
 
+  // /arcade#rocketdodge opens that game. The address follows the open game, so
+  // copying it from the browser shares the game.
+  function openLinkedGame() {
+    var link = '';
+    try { link = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (e) {}
+    if (state.currentGame && state.currentGame.link === link) return;
+    var i = state.games.findIndex(function (g) { return g.link === link; });
+    if (i >= 0) openGame(state.games[i], document.querySelectorAll('.tile-play')[i]);
+    else if (state.currentGame) closePlay();
+  }
+
   function sendInit() {
     if (!state.iframe || !state.currentGame) return;
     try {
@@ -227,6 +240,7 @@
     wrap.textContent = '';
     state.iframe = null;
     state.currentGame = null;
+    history.replaceState(null, '', location.pathname + location.search);
     hideToast();
     showView('home');
     if (lastPlay) lastPlay.focus();
@@ -325,6 +339,7 @@
     $('lb-close').addEventListener('click', function () { $('leaderboard-modal').close(); });
 
     window.addEventListener('message', onMessage);
+    window.addEventListener('hashchange', openLinkedGame);
   }
 
   function start() {
