@@ -23,21 +23,24 @@
 - **🎯 Characters & Elements (image-gen + photo upload)** — a kid gives any character a custom look:
   **📷 Upload** (`POST …/asset`) re-encodes untrusted bytes via `sharp` (`src/studio/image.ts`: magic-byte
   allow-list → 256² PNG, EXIF/metadata stripped) and **🎨 Draw** (`POST …/draw`) generates one via a
-  Gemini art-provider (`src/studio/art-provider.ts`; keyless `StubArtProvider` by default). Both converge on
+  OpenAI Image API art-provider (`src/studio/art-provider.ts`; keyless `StubArtProvider` by default — was
+  Gemini until 2026-11-29, swapped because Google's API terms bar apps likely used by under-18s). Both converge on
   `reencodeToSprite` → `validateSpriteImg` → `setSpriteImg` (the sole `img` gate in `spec.ts`); assembler
   PNG backstop + 1.5 MB cap; templates render `img` via canvas `drawSprite` (emoji fallback). Locked
-  `/preview` CSP, dedicated rate-limit buckets + global Gemini daily cap + per-session image cap +
+  `/preview` CSP, dedicated rate-limit buckets + global daily art cap + per-session image cap +
   session eviction. Security-reviewed (no Critical/High). Verified end-to-end; `scripts/test-art-pipeline.ts` (28 checks).
 
 ---
 
 ## 🎯 PRIORITY — Characters & Elements ✅ SHIPPED (deferred bits below)
 
-> Built and verified this sprint (see the Shipped entry above). **Still deferred:** chroma-key transparency
-> (solid-bg v1), a vision-safety moderation pass, and the parent-approval gate — required before any
-> generated/uploaded sprite leaves the kid's in-memory session (i.e. before Publish-to-arcade). To go live
-> on real generation, set `GEMINI_API_KEY` + `STUDIO_GEMINI_ENABLED=1` (+ optional `GEMINI_DAILY_CAP`,
-> `GEMINI_IMAGE_MODEL`) on Railway; confirm the `sharp` native build in the deploy logs. Original spec:
+> Built and verified this sprint (see the Shipped entry above). **Still deferred:** a vision-safety
+> moderation pass, and the parent-approval gate — required before any generated/uploaded sprite leaves
+> the kid's in-memory session (i.e. before Publish-to-arcade). (Chroma-key is no longer needed: the
+> OpenAI provider requests `background: "transparent"`.) To go live on real generation, set
+> `OPENAI_API_KEY` + `STUDIO_ART_ENABLED=1` (+ optional `ART_DAILY_CAP`, `ART_IMAGE_MODEL`) on Railway,
+> and **remove any old `GEMINI_*` / `STUDIO_GEMINI_ENABLED` vars**. OpenAI may require API Organization
+> Verification before GPT Image models work. The spec below is the original (Gemini-era) design. Original spec:
 
 **James says this is THE killer function.** Today every character (hero, the good things, the
 bad things) is an emoji. This lets a kid give any character a **custom look** two ways:

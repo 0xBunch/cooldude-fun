@@ -6,12 +6,12 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { config } from '../config';
 import { allow } from '../ratelimit';
-import { allowAsset, allowDraw, allowSessionCreate, refundGeminiBudget, tryConsumeGeminiBudget } from '../studio/studio-limits';
+import { allowAsset, allowDraw, allowSessionCreate, refundArtBudget, tryConsumeArtBudget } from '../studio/studio-limits';
 import { isStudioGated, setStudioGate, studioCodeMatches, studioEnabled } from '../studio/gate-studio';
-import { getSession, startSession, turn, IMAGE_CAP } from '../studio/wizard';
-import { cleanText, finalizeSpec, setSpriteImg, type ArtSlot } from '../studio/spec';
+import { getSession, startSession, turn, BLOCK_CAP, IMAGE_CAP } from '../studio/wizard';
+import { cleanText, finalizeSpec, hasSpriteSlot, setSpriteImg, type ArtSlot } from '../studio/spec';
 import { reencodeToSprite, ImageRejected } from '../studio/image';
-import { getArtProvider, isStubArt } from '../studio/art-provider';
+import { ArtBlocked, ArtRequestFailed, getArtProvider, isStubArt } from '../studio/art-provider';
 import { assemble } from '../studio/assembler';
 import { putPreview } from '../studio/preview-store';
 
@@ -32,7 +32,8 @@ function cleanArtDesc(v: unknown): string | null {
 
 // The prompt is TEMPLATED server-side; the kid's screened text only ever fills {desc}.
 function buildArtPrompt(desc: string): string {
-  return `cute pixel-art game sprite of ${desc}, simple, bold, thick outline, centered, on a plain white background, kid-friendly, no text, no words`;
+  // No background color in the prompt: the provider requests a transparent background.
+  return `cute pixel-art game sprite of ${desc}, simple, bold, thick outline, centered, isolated on a transparent background, kid-friendly, no text, no words`;
 }
 
 function clientIp(c: Context): string {
@@ -137,12 +138,19 @@ studio.post('/session/:id/draw', async (c) => {
   const body = await c.req.json().catch(() => ({}) as Record<string, unknown>);
   const target = readSlot(body);
   if (!target) return c.json({ ok: false, error: 'bad slot' }, 400);
+  // Check the slot BEFORE paying for an image, so a bad slot can't burn the daily cap.
+  if (!hasSpriteSlot(session.spec, target.slot, target.index)) {
+    return c.json({ ok: false, error: 'pick a character first' }, 400);
+  }
+  if (session.blockedCount >= BLOCK_CAP) {
+    return c.json({ ok: false, error: "let's draw something else later!" }, 429);
+  }
   const desc = cleanArtDesc(body?.description);
   if (!desc) return c.json({ ok: false, error: 'tell me what to draw!' }, 400);
 
   // Global spend backstop — only gate REAL generation (the stub is free).
   const tookBudget = !isStubArt();
-  if (tookBudget && !tryConsumeGeminiBudget(config.geminiDailyCap)) {
+  if (tookBudget && !tryConsumeArtBudget(config.artDailyCap)) {
     return c.json({ ok: false, error: 'drawing is taking a little break — try again later!' }, 503);
   }
 
@@ -155,9 +163,17 @@ studio.post('/session/:id/draw', async (c) => {
     session.imageCount += 1;
     return c.json({ ok: true, img: uri });
   } catch (e) {
-    if (tookBudget) refundGeminiBudget(); // a failed generation must not burn the shared daily cap
-    if (e instanceof ImageRejected) return c.json({ ok: false, error: "that drawing didn't work — try another idea!" }, 422);
-    console.error('[studio] draw failed:', e instanceof Error ? e.message : e);
+    // Refund ONLY outcomes the vendor did not bill (a refusal or an HTTP error). A
+    // timeout, network error, unreadable 200, or an undecodable image may have been
+    // billed, so it keeps its slot — the cap must never undercount real spend.
+    if (tookBudget && (e instanceof ArtBlocked || e instanceof ArtRequestFailed)) refundArtBudget();
+    if (e instanceof ArtBlocked) session.blockedCount += 1;
+    if (e instanceof ImageRejected || e instanceof ArtBlocked) {
+      return c.json({ ok: false, error: "that drawing didn't work — try another idea!" }, 422);
+    }
+    // Only our own error text is logged; other errors (e.g. a fetch TypeError) could
+    // carry request headers — the API key — so they log their name only.
+    console.error('[studio] draw failed:', e instanceof ArtRequestFailed ? e.message : e instanceof Error ? e.name : 'unknown');
     return c.json({ ok: false, error: "couldn't draw that — try again" }, 500);
   }
 });

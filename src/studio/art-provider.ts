@@ -3,62 +3,92 @@
 //
 // Contract: generate(prompt) → RAW image bytes (a Buffer), exactly like drive's
 // getContent(). The provider is dumb on purpose — it does NOT know what a "sprite" is.
-// All image semantics (magic-byte validation, resize to 256², metadata strip, PNG,
-// the future chroma-key) live in image.ts (reencodeToSprite), shared with the upload
-// path. So both paths converge: bytes → reencodeToSprite → setSpriteImg.
+// All image semantics (magic-byte validation, resize to 256², metadata strip, PNG)
+// live in image.ts (reencodeToSprite), shared with the upload path. So both paths
+// converge: bytes → reencodeToSprite → setSpriteImg.
 //
 // Real generation requires BOTH a key and the explicit enable flag; otherwise the
 // keyless StubArtProvider runs, so the whole pipeline is testable offline.
+//
+// VENDOR CHOICE (2026-11-29): OpenAI's Image API, not Gemini. Google's Gemini API
+// terms forbid use in any app "directed towards or is likely to be accessed by
+// individuals under the age of 18" — the Studio is built for a 9-year-old. OpenAI's
+// Services Agreement instead requires parent/guardian consent for minors, which the
+// parent running this service provides. Re-check both before swapping vendors.
 
-// `@google/genai` is ESM-only; this project compiles to CommonJS (tsconfig module:
-// node16, no "type":"module"), so it is loaded via a lazy dynamic import() — which
-// node16 preserves — only when real generation actually runs. The type is import-type
-// only (erased at compile time), so no static require is emitted.
 import sharp from 'sharp';
 import { config } from '../config';
-
-// Instance type derived from the dynamic-import type (no static ESM import — that
-// would emit a require() and fail at runtime under CommonJS). resolution-mode tells
-// node16 to type-resolve the ESM build.
-type GenAIClient = InstanceType<(typeof import('@google/genai', { with: { 'resolution-mode': 'import' } }))['GoogleGenAI']>;
 
 export interface ArtProvider {
   generate(prompt: string): Promise<Buffer>;
 }
 
-class GeminiArtProvider implements ArtProvider {
-  private ai: GenAIClient | null = null;
+// The vendor refused the prompt or its output on content grounds. User-correctable
+// ("try another idea"), never retried, and the route refunds the daily budget.
+export class ArtBlocked extends Error {}
+
+// The vendor answered with an HTTP error, so nothing was generated or billed: the
+// route refunds the daily budget. Timeouts, network errors and unreadable 200s are
+// deliberately NOT this class — the image may have been made and billed, so those
+// keep their budget slot (the cap must never undercount real spend). The message is
+// ours (status + error code), so it is safe to log.
+export class ArtRequestFailed extends Error {}
+
+const OPENAI_IMAGES_URL = 'https://api.openai.com/v1/images/generations';
+// The docs say complex prompts "may take up to 2 minutes"; don't hang a kid past that.
+const GENERATE_TIMEOUT_MS = 120_000;
+
+class OpenAIArtProvider implements ArtProvider {
   constructor(private apiKey: string) {}
 
-  private async client(): Promise<GenAIClient> {
-    if (!this.ai) {
-      // Value-side load shares the ESM resolution the GenAIClient type alias uses;
-      // don't "simplify" one without the other.
-      const { GoogleGenAI } = await import('@google/genai');
-      this.ai = new GoogleGenAI({ apiKey: this.apiKey });
-    }
-    return this.ai;
-  }
-
-  // NOTE: this path is only reachable once KB sets GEMINI_API_KEY + STUDIO_GEMINI_ENABLED=1,
-  // so it CANNOT be exercised in keyless dev — verify it on the first real key. We send only
-  // the verified-core call (model + templated prompt + responseModalities) and read the image
-  // out of inlineData; the model's built-in safety filter is the content gate (a vision
-  // moderation pass is the deferred backstop). Returned bytes are JPEG/PNG — reencodeToSprite
-  // accepts both and normalizes to a 256² PNG.
+  // NOTE: only reachable once KB sets OPENAI_API_KEY + STUDIO_ART_ENABLED=1, so it
+  // cannot be exercised in keyless dev — verify it on the first real key. The request
+  // fields are from the live Image API guide (2026-11-29). quality "low" is plenty:
+  // the result is downscaled to a 256² sprite. background "transparent" gives the
+  // sprite real alpha, so it sits on the game background (replaces the planned
+  // chroma-key). moderation "auto" is the vendor's default, stricter, filter — set
+  // explicitly so nobody "tunes" it to "low" without seeing this comment.
   async generate(prompt: string): Promise<Buffer> {
-    const ai = await this.client();
-    const res = await ai.models.generateContent({
-      model: config.geminiImageModel,
-      contents: prompt,
-      config: { responseModalities: ['TEXT', 'IMAGE'] },
+    const res = await fetch(OPENAI_IMAGES_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: config.artImageModel,
+        prompt,
+        n: 1,
+        size: '1024x1024',
+        quality: 'low',
+        background: 'transparent',
+        output_format: 'png',
+        moderation: 'auto',
+      }),
+      signal: AbortSignal.timeout(GENERATE_TIMEOUT_MS),
     });
-    const parts = res?.candidates?.[0]?.content?.parts ?? [];
-    for (const part of parts) {
-      const data = part?.inlineData?.data;
-      if (typeof data === 'string' && data) return Buffer.from(data, 'base64');
+
+    const json = (await res.json().catch(() => null)) as {
+      data?: { b64_json?: string }[];
+      usage?: unknown;
+      error?: { type?: string; code?: string };
+    } | null;
+
+    if (!res.ok) {
+      // error.code is the documented stable discriminator; moderation_blocked (and any
+      // image_generation_user_error) means "change the prompt", not "retry".
+      const code = json?.error?.code;
+      if (code === 'moderation_blocked' || json?.error?.type === 'image_generation_user_error') {
+        throw new ArtBlocked(code || 'blocked');
+      }
+      // Log status + code only — never the response body or the key.
+      throw new ArtRequestFailed(`OpenAI image request failed: ${res.status}${code ? ` (${code})` : ''}`);
     }
-    throw new Error('Gemini returned no image');
+
+    // Token usage → per-image cost (output $/1M on the pricing page). Logged so the
+    // first real calls give us measured cost instead of an estimate.
+    if (json?.usage) console.log('[studio] art usage:', JSON.stringify(json.usage));
+
+    const b64 = json?.data?.[0]?.b64_json;
+    if (typeof b64 !== 'string' || !b64) throw new Error('OpenAI returned no image');
+    return Buffer.from(b64, 'base64');
   }
 }
 
@@ -75,12 +105,15 @@ class StubArtProvider implements ArtProvider {
 // True when real generation is OFF (keyless or flag unset) — the /draw route uses this
 // to skip the paid global budget gate (the stub is free) and to label the dev mode.
 export function isStubArt(): boolean {
-  return !(config.geminiApiKey && config.geminiEnabled);
+  return !(config.openaiApiKey && config.artEnabled);
 }
 
 let provider: ArtProvider | null = null;
 export function getArtProvider(): ArtProvider {
   if (provider) return provider;
-  provider = isStubArt() ? new StubArtProvider() : new GeminiArtProvider(config.geminiApiKey);
+  if (config.openaiApiKey && !config.artEnabled) {
+    console.warn('[studio] OPENAI_API_KEY is set but STUDIO_ART_ENABLED != 1 — drawing uses the free stub');
+  }
+  provider = isStubArt() ? new StubArtProvider() : new OpenAIArtProvider(config.openaiApiKey);
   return provider;
 }

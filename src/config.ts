@@ -17,6 +17,12 @@ function hostOf(url: string): string {
   }
 }
 
+function nonNegativeInt(raw: string | undefined, fallback: number): number {
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
+}
+
 const port = Number(process.env.PORT || 8787);
 const publicBaseUrl = process.env.PUBLIC_BASE_URL || `http://localhost:${port}`;
 const gamesBaseUrl = process.env.GAMES_BASE_URL || publicBaseUrl;
@@ -45,15 +51,19 @@ export const config = {
   studioCode: process.env.STUDIO_CODE || '',
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
 
-  // Studio art generation (Gemini). Real generation requires BOTH a key AND the
-  // explicit enable flag; otherwise the keyless StubArtProvider is used. The daily
-  // cap is the global spend backstop (per-IP limits are advisory — XFF is spoofable).
-  geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiEnabled: process.env.STUDIO_GEMINI_ENABLED === '1',
-  geminiDailyCap: Number(process.env.GEMINI_DAILY_CAP || 50),
-  // Pro model per the gemini-imagegen skill; override to a flash image model
-  // (e.g. gemini-2.5-flash-image) for lower per-image cost — see the cost check.
-  geminiImageModel: process.env.GEMINI_IMAGE_MODEL || 'gemini-3-pro-image-preview',
+  // Studio art generation (OpenAI Image API — see art-provider.ts for why not Gemini).
+  // Real generation requires BOTH a key AND the explicit enable flag; otherwise the
+  // keyless StubArtProvider is used. The daily cap is the global spend backstop
+  // (per-IP limits are advisory — XFF is spoofable).
+  // Trimmed: a pasted trailing newline makes fetch throw on the header, and that error
+  // message could carry the key into logs.
+  openaiApiKey: (process.env.OPENAI_API_KEY || '').trim(),
+  artEnabled: process.env.STUDIO_ART_ENABLED === '1',
+  // A typo'd value (NaN) would make `count >= cap` never true and silently remove the
+  // spend backstop — so anything but a finite integer >= 0 falls back to 50.
+  artDailyCap: nonNegativeInt(process.env.ART_DAILY_CAP, 50),
+  // Flare = OpenAI's "fast, high-quality everyday" image model (2026-11 docs).
+  artImageModel: process.env.ART_IMAGE_MODEL || 'gpt-image-2.6-flare',
 
   // Database (empty => in-memory leaderboard)
   databaseUrl: process.env.DATABASE_URL || '',
